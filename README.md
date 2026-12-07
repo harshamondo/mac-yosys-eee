@@ -12,6 +12,7 @@ OSS CAD Suite build **2026-11-28**: https://github.com/YosysHQ/oss-cad-suite-bui
     make build   # compile the testbench
     make sim     # run the MAC + SRAM testbench (TB=single_port_sram for the SRAM one)
     make wave    # run then open the waveform in GTKWave
+    make synth   # Yosys generic synthesis
 
 ## AI Usage
 

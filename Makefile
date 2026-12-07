@@ -1,4 +1,4 @@
-.PHONY: lint build sim wave
+.PHONY: lint build sim wave synth
 
 # Testbench to run
 TB ?= mac_sram_top
@@ -19,3 +19,10 @@ sim: build
 # Run the simulation then open the waves GTKWave (surfer also option)
 wave: sim
 	gtkwave build/tb_$(TB).vcd &
+
+# Synthesise with Yosys
+synth:
+# Build folder for synth
+	mkdir -p build
+# Run Yosys with synth script
+	yosys -l build/synth.log synth/synth.ys
