@@ -5,12 +5,12 @@ TB ?= mac_sram_top
 
 # Check RTL
 lint:
-	verilator --lint-only -Wall --top-module mac_sram_top rtl/*.v
+	verilator --lint-only -Wall --top-module mac_sram_top rtl/*/*.v
 
 # Compile the design for sim
 build:
 	mkdir -p build
-	iverilog -o build/sim.vvp -s tb_$(TB) rtl/*.v tb/tb_$(TB).v
+	iverilog -o build/sim.vvp -s tb_$(TB) rtl/*/*.v tb/*/tb_$(TB).v
 
 # Run the simulation and gen waveforms
 sim: build
@@ -25,4 +25,4 @@ synth:
 # Build folder for synth
 	mkdir -p build
 # Run Yosys with synth script
-	yosys -l build/synth.log synth/synth.ys
+	yosys -l build/synth.log synth/mac/synth.ys
