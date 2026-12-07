@@ -2,7 +2,7 @@
 # Pull from scripts from work doing something similar
 
 # Load files and run synth
-read_verilog rtl/mac.v rtl/single_port_sram.v rtl/mac_sram_top.v
+read_verilog rtl/mac/mac.v rtl/sram/single_port_sram.v rtl/mac/mac_sram_top.v
 synth -top mac_sram_top
 
 # No specific FPGA target, generic
