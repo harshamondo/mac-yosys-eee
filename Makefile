@@ -1,13 +1,16 @@
 .PHONY: lint build sim wave
 
+# Testbench to run
+TB ?= mac_sram_top
+
 # Check RTL
 lint:
-	verilator --lint-only -Wall rtl/single_port_sram.v
+	verilator --lint-only -Wall --top-module mac_sram_top rtl/*.v
 
 # Compile the design for sim
 build:
 	mkdir -p build
-	iverilog -o build/sim.vvp rtl/single_port_sram.v tb/tb_single_port_sram.v
+	iverilog -o build/sim.vvp -s tb_$(TB) rtl/*.v tb/tb_$(TB).v
 
 # Run the simulation and gen waveforms
 sim: build
@@ -15,4 +18,4 @@ sim: build
 
 # Run the simulation then open the waves GTKWave (surfer also option)
 wave: sim
-	gtkwave build/tb_single_port_sram.vcd &
+	gtkwave build/tb_$(TB).vcd &
