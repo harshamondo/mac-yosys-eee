@@ -9,7 +9,7 @@ synth -top mac_sram_top
 check -assert
 
 # Write to files
-tee -o build/synth_stat.txt stat
+tee -o build/mac/synth_stat.txt stat
 
 # Netlist file
-write_verilog -noattr build/mac_sram_top_synth.v
+write_verilog -noattr build/mac/mac_sram_top_synth.v

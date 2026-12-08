@@ -12,7 +12,7 @@ module tb_single_port_sram;
     always #5 clk = ~clk;
 
     initial begin
-        $dumpfile("build/tb_single_port_sram.vcd");
+        $dumpfile("build/mac/tb_single_port_sram.vcd");
         $dumpvars(0, tb_single_port_sram);
 
         // Write 0xDEADBEEF to address 0x10
