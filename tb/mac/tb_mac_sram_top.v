@@ -32,7 +32,7 @@ module tb_mac_sram_top;
     endtask
 
     initial begin
-        $dumpfile("build/tb_mac_sram_top.vcd");
+        $dumpfile("build/mac/tb_mac_sram_top.vcd");
         $dumpvars(0, tb_mac_sram_top);
 
         @(negedge clk) rst_b = 1;
