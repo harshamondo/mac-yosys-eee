@@ -1,4 +1,4 @@
-.PHONY: lint build sim wave synth
+.PHONY: lint build sim wave synth synth_tmr
 
 # Testbench to run
 TB ?= mac_sram_top
@@ -26,3 +26,8 @@ synth:
 	mkdir -p build/mac
 # Run Yosys with synth script
 	yosys -l build/mac/synth.log synth/mac/synth.ys
+
+# Synthesise with TMR on MAC flip-flops
+synth_tmr:
+	mkdir -p build/mac
+	yosys -l build/mac/synth_tmr.log synth/mac/synth_tmr.ys

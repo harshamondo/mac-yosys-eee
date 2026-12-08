@@ -1,0 +1,29 @@
+# Generic synthesis of the MAC SRAM design with TMR on the MAC flip-flops
+
+# Load files then flatten so cells named u_mac.*
+read_verilog rtl/mac/mac.v rtl/mac/single_port_sram.v rtl/mac/mac_sram_top.v
+hierarchy -top mac_sram_top
+proc
+flatten
+
+# name flops after register [u_mac.accumulate$adff]
+rename -wire t:$adff
+
+# Check failure otherwise we get warnings
+select -assert-none c:*u_mac.* t:$dff t:$dffsr t:$aldff t:$dlatch %u %u %u %i
+
+# Triple the MAC flops
+techmap -map synth/tmr/tmr_map.v c:*u_mac.*
+chtype -map $__TMR_ADFF $adff
+
+# Normal synth here...
+synth -top mac_sram_top
+
+# No specific FPGA target, generic
+check -assert
+
+# Write to files
+tee -o build/mac/synth_tmr_stat.txt stat
+
+# Netlist file
+write_verilog -noattr build/mac/mac_sram_top_tmr_synth.v
