@@ -1,0 +1,21 @@
+[*] GTKWave layout
+@28
+tb_cpu.clk
+@22
+tb_cpu.pc[9:0]
+@820
+tb_cpu.op[31:0]
+@22
+tb_cpu.instr[15:0]
+tb_cpu.r0[15:0]
+tb_cpu.r1[15:0]
+tb_cpu.r2[15:0]
+tb_cpu.r3[15:0]
+tb_cpu.r4[15:0]
+tb_cpu.r5[15:0]
+tb_cpu.r6[15:0]
+tb_cpu.r7[15:0]
+@28
+tb_cpu.output_valid
+@22
+tb_cpu.out_port[15:0]
