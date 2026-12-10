@@ -6,12 +6,12 @@
 DESIGN ?= mac
 TB_mac  = mac_sram_top
 TB_cpu  = cpu
-# TODO: add TB for AES
+TB_aes  = aes_unit
 
 TB ?= $(TB_$(DESIGN))
 
-ifeq ($(filter $(DESIGN),mac cpu),)
-$(error DESIGN must be mac or cpu, not '$(DESIGN)')
+ifeq ($(filter $(DESIGN),mac cpu aes),)
+$(error DESIGN must be mac, cpu or aes, not '$(DESIGN)')
 endif
 
 # MAC builds with iverilog
@@ -24,15 +24,20 @@ BUILD_cpu = verilator --binary --timing --trace -Wno-fatal -Wno-WIDTH -Wno-LATCH
             -Irtl/cpu/src --top-module tb_cpu --Mdir build/cpu/obj -o sim $(CPU_SRC)
 RUN_cpu   = build/cpu/obj/sim
 
+# AES builds with iverilog
+BUILD_aes = iverilog -o build/aes/sim.vvp -s tb_$(TB) AES/aes_unit.v tb/aes/tb_$(TB).v
+RUN_aes   = vvp build/aes/sim.vvp
+
 # Python virtual environment for pyosys
 PYOSYS ?= pyosys/.venv/bin/python
 
 # HARDEN=none, tmr or parity simulates a netlist from synth/harden.py
-# MAC: every flip-flop or the CPU: registers r0-r7 - runs with the venv in pyosys
+# MAC: every flip-flop, CPU: registers r0-r7, AES: registers marked (* tmr *) - runs with the venv in pyosys
 ifneq ($(HARDEN),)
 NETLIST   = build/$(DESIGN)/$(DESIGN)_$(HARDEN).v
 BUILD_mac = iverilog -o build/mac/sim.vvp -s tb_$(TB) $(NETLIST) tb/mac/tb_$(TB).v
 CPU_SRC   = $(NETLIST) tb/cpu/tb_cpu.v
+BUILD_aes = iverilog -o build/aes/sim.vvp -s tb_$(TB) $(NETLIST) tb/aes/tb_$(TB).v
 BUILD_$(DESIGN) := $(PYOSYS) synth/harden.py $(DESIGN) $(HARDEN) && $(BUILD_$(DESIGN))
 endif
 
