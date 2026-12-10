@@ -1,0 +1,38 @@
+000: mvl r0, 0x06
+001: mvl r1, 0x03
+002: mv r2, r0
+003: add r2, r1
+004: out r2
+005: mv r3, r0
+006: sub r3, r1
+007: out r3
+008: mv r4, r0
+009: and r4, r1
+00a: out r4
+00b: mv r5, r0
+00c: or r5, r1
+00d: out r5
+00e: mv r6, r0
+00f: xor r6, r1
+010: out r6
+011: mv r7, r0
+012: shl r7, r1
+013: out r7
+014: shr r7, r1
+015: out r7
+016: mvh r7, 0x12
+017: mvl r7, 0x34
+018: out r7
+019: push r7
+01a: pop r2
+01b: out r2
+01c: clr r3
+01d: mvh r3, 0x02
+01e: st r7, [r3]
+01f: ld r4, [r3]
+020: out r4
+021: cmp r0, r1
+022: jz done
+023: out r0
+024 <done>
+024: jmp done

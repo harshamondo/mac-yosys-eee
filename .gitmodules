@@ -1,0 +1,3 @@
+[submodule "rtl/cpu"]
+	path = rtl/cpu
+	url = https://github.com/NateGraff/TurtleMCU

@@ -1,0 +1,5 @@
+# Cross-platform pip requirements (environment.yml is a macOS/arm64 conda export)
+pyosys==0.71.post40
+numpy
+pandas
+pytest

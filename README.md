@@ -6,15 +6,45 @@ MAC accelerator analysis and development
 
 OSS CAD Suite build **2026-11-28**: https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-11-28
 
+## Setup
+
+The CPU (rtl/cpu) is a git submodule of https://github.com/NateGraff/TurtleMCU (GPL-3.0)
+
+    git submodule update --init
+
+Needs these commands to run, based on the submodule instructions
+    pip install 'pyparsing<3'
+    cd tb/cpu
+    python3 ../../rtl/cpu/asm/turtleasm.py test.s
+
 ## Commands
 
     make lint      # Verilator lint
     make build     # compile the testbench
     make sim       # run the MAC + SRAM testbench (TB=single_port_sram for the SRAM one)
+                   # DESIGN=cpu for the CPU testbench (also works with build and wave)
+                   # HARDEN=none, tmr or parity runs it on a netlist hardened with pyosys
+                   # (MAC: every flip-flop, CPU: registers r0-r7)
     make wave      # run then open the waveform in GTKWave
-    make synth     # Yosys generic synthesis
-    make synth_tmr # synthesis with TMR on MAC flip-flops
+    make graph     # draw one register bit and open it in xdot (HARDEN=tmr or parity for hardened or none for neither)
+    make synth     # Yosys generic synthesis of the MAC
+    make synth_tmr # MAC synthesis with TMR from a plain Yosys script (synth/mac/tmr_map.v)
+
+## Hardening with pyosys
+
+The scripts run with the venv in pyosys/ (`make` does this for you):
+
+    pyosys/.venv/bin/python synth/harden.py cpu tmr         # or none, parity
+    pyosys/.venv/bin/python synth/harden.py mac parity      # MAC TMR can also come from a .ys script (make synth_tmr)
+
+- synth/tmr.py: TMR, 3 modules with a voter at the end
+- synth/parity.py: one parity bit and checker per register and sets a parity error 
+- synth/gate_helper_functions.py: helpers
+- synth/harden.py: what gets hardened in each design (MAC and CPU sections)
+
+Each run writes the netlist and a graph of one hardened bit or register to build/<design>/,
+`make graph DESIGN=cpu` opens r0 bit 0 unhardened and you can add HARDEN=tmr or HARDEN=parity to compare each design layout
 
 ## AI Usage
 
-    AI was used to help with the debugging process of these files.
+    AI was used to help with the debugging process of these files. It was used to parse files and understand designs imported. It was used to write some comments.

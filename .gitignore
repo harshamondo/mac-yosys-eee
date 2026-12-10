@@ -3,3 +3,11 @@ obj_dir/
 *.vcd
 *.fst
 *.vvp
+
+# pyosys
+pyosys/.venv/
+pyosys/counter_synth.v
+pyosys/counter.json
+
+# yosys synth artifacts
+synth/__pycache__/*
