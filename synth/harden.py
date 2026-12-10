@@ -1,6 +1,6 @@
-# Harden the MAC or the CPU with pyosys - completely redid this module and integrated both the MAC and CPU hardening logic
+# Harden the MAC, the CPU or AES with pyosys - completely redid this module and integrated both the MAC and CPU hardening logic
 #
-#   pyosys/.venv/bin/python synth/harden.py mac|cpu [none|tmr|parity]     (default none)
+#   pyosys/.venv/bin/python synth/harden.py mac|cpu|aes [none|tmr|parity]     (default none)
 #
 #   tmr     three flip-flops and a voter
 #   parity  one parity bit and checker per register and sets a parity error
@@ -19,7 +19,7 @@ name = sys.argv[1] if len(sys.argv) > 1 else None
 mode = sys.argv[2] if len(sys.argv) > 2 else "none"
 
 # catch invalid inputs
-if name not in ("mac", "cpu"):
+if name not in ("mac", "cpu", "aes"):
     raise ValueError(f"design must be valid, not {name!r}")
 if mode not in ("none", "tmr", "parity"):
     raise ValueError(f"mode must be none, tmr or parity, not {mode!r}")
@@ -40,6 +40,14 @@ elif name == "cpu":
     bits = to_gates(design, module)["registers"]       # 128 flip-flops
     regs = {f"r{r}": bits[16 * r:16 * r + 16] for r in range(8)}
     bit_graph, parity_graph = "r0", "r0"
+
+# AES: the registers marked (* tmr *) in aes_unit.v (state, round_key, round, busy)
+elif name == "aes":
+    design = load(["AES/aes_unit.v"], "aes_unit")
+    module = find_module(design, "aes_unit")
+    regs = {reg: ffs for reg, ffs in to_gates(design, module).items()
+            if module.wire(f"\\{reg}").get_bool_attribute("\\tmr")}
+    bit_graph, parity_graph = "state", "round"
 
 # Mode section - harden the registers picked above then graph one bit (none, tmr) or register (parity)
 out = f"build/{name}/{name}_{mode}"

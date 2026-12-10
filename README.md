@@ -22,9 +22,9 @@ Needs these commands to run, based on the submodule instructions
     make lint      # Verilator lint
     make build     # compile the testbench
     make sim       # run the MAC + SRAM testbench (TB=single_port_sram for the SRAM one)
-                   # DESIGN=cpu for the CPU testbench (also works with build and wave)
+                   # DESIGN=cpu or DESIGN=aes for the CPU or AES testbench (also works with build and wave)
                    # HARDEN=none, tmr or parity runs it on a netlist hardened with pyosys
-                   # (MAC: every flip-flop, CPU: registers r0-r7)
+                   # (MAC: every flip-flop, CPU: registers r0-r7, AES: registers marked (* tmr *))
     make wave      # run then open the waveform in GTKWave
     make graph     # draw one register bit and open it in xdot (HARDEN=tmr or parity for hardened or none for neither)
     make synth     # Yosys generic synthesis of the MAC
@@ -40,7 +40,7 @@ The scripts run with the venv in pyosys/ (`make` does this for you):
 - synth/tmr.py: TMR, 3 modules with a voter at the end
 - synth/parity.py: one parity bit and checker per register and sets a parity error 
 - synth/gate_helper_functions.py: helpers
-- synth/harden.py: what gets hardened in each design (MAC and CPU sections)
+- synth/harden.py: what gets hardened in each design (MAC, CPU and AES sections)
 
 Each run writes the netlist and a graph of one hardened bit or register to build/<design>/,
 `make graph DESIGN=cpu` opens r0 bit 0 unhardened and you can add HARDEN=tmr or HARDEN=parity to compare each design layout
