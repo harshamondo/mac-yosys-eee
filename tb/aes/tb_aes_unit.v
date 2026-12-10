@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-// AES-128 encryptions checked against the FIPS-197 examples (Appendix B and C.1)
+// AES-128 encryptions
 module tb_aes_unit;
 
     reg          clk = 0, rst = 1, start = 0;

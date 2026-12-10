@@ -1,6 +1,6 @@
 # I love Makefiles
 
-.PHONY: lint build sim wave graph synth synth_tmr
+.PHONY: lint build sim wave graph test synth synth_tmr
 
 # Design to simulate
 DESIGN ?= mac
@@ -69,6 +69,18 @@ graph:
 	rm -f build/$(DESIGN)/$(HARDEN)_*.dot build/$(DESIGN)/$(HARDEN)_*.svg
 	$(PYOSYS) synth/harden.py $(DESIGN) $(HARDEN)
 	$(XDOT) build/$(DESIGN)/$(HARDEN)_*.dot &
+
+# Run every design as RTL and with none, tmr and parity, then print pass or FAIL for each.
+# A run passes when every "X (expect Y)" line from its testbench has X equal to Y.
+test:
+	@fail=0; for d in mac cpu aes; do for h in rtl none tmr parity; do \
+		if [ $$h = rtl ]; then opt="HARDEN="; else opt="HARDEN=$$h"; fi; \
+		result=$$($(MAKE) -s --no-print-directory sim DESIGN=$$d $$opt 2>&1 | \
+			awk '/\(expect /{n++; e=$$NF; sub(/\)/,"",e); if ($$(NF-2) != e) bad=1} /timeout/{bad=1} \
+			     END{print (n && !bad) ? "pass" : "FAIL"}'); \
+		printf "%-4s %-7s %s\n" $$d $$h $$result; \
+		[ $$result = pass ] || fail=1; \
+	done; done; exit $$fail
 
 # Synthesise with Yosys
 synth:
