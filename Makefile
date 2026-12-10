@@ -25,7 +25,7 @@ BUILD_cpu = verilator --binary --timing --trace -Wno-fatal -Wno-WIDTH -Wno-LATCH
 RUN_cpu   = build/cpu/obj/sim
 
 # AES builds with iverilog
-BUILD_aes = iverilog -o build/aes/sim.vvp -s tb_$(TB) AES/aes_unit.v tb/aes/tb_$(TB).v
+BUILD_aes = iverilog -o build/aes/sim.vvp -s tb_$(TB) rtl/aes/*.v tb/aes/tb_$(TB).v
 RUN_aes   = vvp build/aes/sim.vvp
 
 # Python virtual environment for pyosys

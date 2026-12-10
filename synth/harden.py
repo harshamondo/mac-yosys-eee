@@ -43,7 +43,7 @@ elif name == "cpu":
 
 # AES: the registers marked (* tmr *) in aes_unit.v (state, round_key, round, busy)
 elif name == "aes":
-    design = load(["AES/aes_unit.v"], "aes_unit")
+    design = load([str(p) for p in sorted(Path("rtl/aes").glob("*.v"))], "aes_unit")
     module = find_module(design, "aes_unit")
     regs = {reg: ffs for reg, ffs in to_gates(design, module).items()
             if module.wire(f"\\{reg}").get_bool_attribute("\\tmr")}
