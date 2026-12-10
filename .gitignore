@@ -8,3 +8,6 @@ obj_dir/
 pyosys/.venv/
 pyosys/counter_synth.v
 pyosys/counter.json
+
+# yosys synth artifacts
+synth/__pycache__/*

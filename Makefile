@@ -1,9 +1,13 @@
-.PHONY: lint build sim wave synth synth_tmr
+# I love Makefiles
 
-# Design to simulate (mac or cpu) and its testbench
+.PHONY: lint build sim wave graph synth synth_tmr
+
+# Design to simulate
 DESIGN ?= mac
 TB_mac  = mac_sram_top
 TB_cpu  = cpu
+# TODO: add TB for AES
+
 TB ?= $(TB_$(DESIGN))
 
 ifeq ($(filter $(DESIGN),mac cpu),)
@@ -19,6 +23,18 @@ CPU_SRC   = $(filter-out %/constants.sv,$(wildcard rtl/cpu/src/*.sv)) tb/cpu/rom
 BUILD_cpu = verilator --binary --timing --trace -Wno-fatal -Wno-WIDTH -Wno-LATCH -Wno-PROCASSWIRE -Wno-TIMESCALEMOD \
             -Irtl/cpu/src --top-module tb_cpu --Mdir build/cpu/obj -o sim $(CPU_SRC)
 RUN_cpu   = build/cpu/obj/sim
+
+# Python virtual environment for pyosys
+PYOSYS ?= pyosys/.venv/bin/python
+
+# HARDEN=none, tmr or parity simulates a netlist from synth/harden.py
+# MAC: every flip-flop or the CPU: registers r0-r7 - runs with the venv in pyosys
+ifneq ($(HARDEN),)
+NETLIST   = build/$(DESIGN)/$(DESIGN)_$(HARDEN).v
+BUILD_mac = iverilog -o build/mac/sim.vvp -s tb_$(TB) $(NETLIST) tb/mac/tb_$(TB).v
+CPU_SRC   = $(NETLIST) tb/cpu/tb_cpu.v
+BUILD_$(DESIGN) := $(PYOSYS) synth/harden.py $(DESIGN) $(HARDEN) && $(BUILD_$(DESIGN))
+endif
 
 # Check RTL
 lint:
@@ -36,6 +52,18 @@ sim: build
 # Run the simulation then open the waves GTKWave (surfer also option)
 wave: sim
 	gtkwave build/$(DESIGN)/tb_$(TB).vcd $(wildcard tb/$(DESIGN)/tb_$(TB).gtkw) &
+
+# Added graph target so we can generate a visualization of the design. Truthfully tired of writing the commands...
+# HARDEN=none (default), tmr or parity.
+XDOT ?= xdot
+graph: HARDEN ?= none
+graph:
+# Regex force HARDEN to be none, tmr or parity otherwise we get a lot of dot files...
+	$(if $(filter none tmr parity,$(HARDEN)),,$(error graph needs HARDEN=none, tmr or parity))
+	mkdir -p build/$(DESIGN)
+	rm -f build/$(DESIGN)/$(HARDEN)_*.dot build/$(DESIGN)/$(HARDEN)_*.svg
+	$(PYOSYS) synth/harden.py $(DESIGN) $(HARDEN)
+	$(XDOT) build/$(DESIGN)/$(HARDEN)_*.dot &
 
 # Synthesise with Yosys
 synth:

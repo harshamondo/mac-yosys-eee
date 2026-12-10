@@ -13,7 +13,7 @@ rename -wire t:$adff
 select -assert-none c:*u_mac.* t:$dff t:$dffsr t:$aldff t:$dlatch %u %u %u %i
 
 # Triple the MAC flops
-techmap -map synth/tmr/tmr_map.v c:*u_mac.*
+techmap -map synth/mac/tmr_map.v c:*u_mac.*
 chtype -map $__TMR_ADFF $adff
 
 # Normal synth here...

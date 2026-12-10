@@ -25,14 +25,16 @@ module tb_cpu;
     reg  [15:0] instr;       // current instruction
     reg  [31:0] op = "rst";  // instruction name, shown as ASCII in GTKWave
 
-    wire [15:0] r0 = dut.rf_i.registers[0];
-    wire [15:0] r1 = dut.rf_i.registers[1];
-    wire [15:0] r2 = dut.rf_i.registers[2];
-    wire [15:0] r3 = dut.rf_i.registers[3];
-    wire [15:0] r4 = dut.rf_i.registers[4];
-    wire [15:0] r5 = dut.rf_i.registers[5];
-    wire [15:0] r6 = dut.rf_i.registers[6];
-    wire [15:0] r7 = dut.rf_i.registers[7];
+    // Flat copy so this works on the RTL and on Yosys netlists
+    wire [127:0] regs = dut.rf_i.registers;
+    wire [15:0] r0 = regs[15:0];
+    wire [15:0] r1 = regs[31:16];
+    wire [15:0] r2 = regs[47:32];
+    wire [15:0] r3 = regs[63:48];
+    wire [15:0] r4 = regs[79:64];
+    wire [15:0] r5 = regs[95:80];
+    wire [15:0] r6 = regs[111:96];
+    wire [15:0] r7 = regs[127:112];
 
     function [31:0] name(input [4:0] opcode);
         case (opcode)
